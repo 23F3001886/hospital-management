@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}Search - HMS{% endblock %}
+{% block content %}
+<div class="row mt-4">
+    <div class="col-md-2">
+        <div class="sidebar">
+            <a href="{{ url_for('admin_dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="{{ url_for('admin_doctors') }}"><i class="fas fa-user-md"></i> Manage Doctors</a>
+            <a href="{{ url_for('admin_patients') }}"><i class="fas fa-users"></i> Manage Patients</a>
+            <a href="{{ url_for('admin_appointments') }}"><i class="fas fa-calendar-check"></i> Appointments</a>
+            <a href="{{ url_for('admin_search') }}"><i class="fas fa-search"></i> Search</a>
+        </div>
+    </div>
+    <div class="col-md-10">
+        <h2><i class="fas fa-search"></i> Global Search</h2>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5>Search System</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <input type="text" class="form-control" name="query" 
+                                   placeholder="Search doctors, patients, or appointments..." 
+                                   value="{{ query }}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" name="search_type">
+                                <option value="all">All Records</option>
+                                <option value="doctors">Doctors Only</option>
+                                <option value="patients">Patients Only</option>
+                                <option value="appointments">Appointments Only</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-primary w-100">Search</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        {% if query %}
+        <div class="row mt-4">
+            <!-- Doctors Results -->
+            {% if results.doctors %}
+            <div class="col-md-12 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-user-md"></i> Doctors ({{ results.doctors|length }})</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Specialization</th>
+                                        <th>Email</th>
+                                        <th>Contact</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for doctor in results.doctors %}
+                                    <tr>
+                                        <td>{{ doctor[0] }}</td>
+                                        <td>{{ doctor[1] }}</td>
+                                        <td>{{ doctor[2] }}</td>
+                                        <td>{{ doctor[3] }}</td>
+                                        <td>{{ doctor[4] }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if doctor[5] == 'Active' else 'danger' }}">
+                                                {{ doctor[5] }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a href="{{ url_for('admin_doctors') }}" class="btn btn-sm btn-info">View</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Patients Results -->
+            {% if results.patients %}
+            <div class="col-md-12 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-users"></i> Patients ({{ results.patients|length }})</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Contact</th>
+                                        <th>Age</th>
+                                        <th>Gender</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for patient in results.patients %}
+                                    <tr>
+                                        <td>{{ patient[0] }}</td>
+                                        <td>{{ patient[1] }}</td>
+                                        <td>{{ patient[2] }}</td>
+                                        <td>{{ patient[3] }}</td>
+                                        <td>{{ patient[4] }}</td>
+                                        <td>{{ patient[5] }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if patient[6] == 'Active' else 'danger' }}">
+                                                {{ patient[6] }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a href="{{ url_for('admin_patients') }}" class="btn btn-sm btn-info">View</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Appointments Results -->
+            {% if results.appointments %}
+            <div class="col-md-12 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-calendar-check"></i> Appointments ({{ results.appointments|length }})</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Patient</th>
+                                        <th>Doctor</th>
+                                        <th>Date</th>
+                                        <th>Time</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for appointment in results.appointments %}
+                                    <tr>
+                                        <td>{{ appointment[0] }}</td>
+                                        <td>{{ appointment[1] }}</td>
+                                        <td>{{ appointment[2] }}</td>
+                                        <td>{{ appointment[3] }}</td>
+                                        <td>{{ appointment[4] }}</td>
+                                        <td>
+                                            <span class="badge bg-primary">{{ appointment[5] }}</span>
+                                        </td>
+                                        <td>
+                                            <a href="{{ url_for('admin_appointments') }}" class="btn btn-sm btn-info">View</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if not results.doctors and not results.patients and not results.appointments %}
+            <div class="col-12">
+                <div class="alert alert-warning text-center">
+                    <i class="fas fa-search"></i> No results found for "{{ query }}"
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

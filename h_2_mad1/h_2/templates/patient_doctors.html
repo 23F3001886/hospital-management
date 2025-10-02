@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Find Doctors - HMS{% endblock %}
+{% block content %}
+<div class="row mt-4">
+    <div class="col-md-2">
+        <div class="sidebar">
+            <a href="{{ url_for('patient_dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="{{ url_for('book_appointment') }}"><i class="fas fa-plus"></i> Book Appointment</a>
+            <a href="{{ url_for('patient_appointments') }}"><i class="fas fa-calendar-check"></i> My Appointments</a>
+            <a href="{{ url_for('patient_doctors') }}"><i class="fas fa-user-md"></i> Find Doctors</a>
+            <a href="{{ url_for('patient_profile') }}"><i class="fas fa-user"></i> Profile</a>
+        </div>
+    </div>
+    <div class="col-md-10">
+        <h2><i class="fas fa-user-md"></i> Find Doctors</h2>
+        
+        <!-- Search Section -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5>Search Doctors</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <input type="text" class="form-control" id="searchInput" placeholder="Search by doctor name or specialization">
+                    </div>
+                    <div class="col-md-4">
+                        <select class="form-select" id="specializationFilter">
+                            <option value="">All Specializations</option>
+                            <option value="Cardiology">Cardiology</option>
+                            <option value="Neurology">Neurology</option>
+                            <option value="Orthopedics">Orthopedics</option>
+                            <option value="Pediatrics">Pediatrics</option>
+                            <option value="General Medicine">General Medicine</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-primary w-100" onclick="searchDoctors()">Search</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Departments Section -->
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Departments</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for department in departments %}
+                        <div class="mb-2">
+                            <strong>{{ department[1] }}</strong><br>
+                            <small class="text-muted">{{ department[2] }}</small>
+                        </div>
+                        <hr>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Available Doctors -->
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Available Doctors</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row" id="doctorsContainer">
+                            {% for doctor in doctors %}
+                            <div class="col-md-6 mb-3 doctor-card" data-specialization="{{ doctor[2] }}">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h6 class="card-title">{{ doctor[1] }}</h6>
+                                        <p class="card-text">
+                                            <strong>Specialization:</strong> {{ doctor[2] }}<br>
+                                            <strong>Availability:</strong> 
+                                            <span class="badge bg-{{ 'success' if doctor[3] == 'Available' else 'warning' }}">
+                                                {{ doctor[3] }}
+                                            </span>
+                                        </p>
+                                        <a href="{{ url_for('book_appointment') }}?doctor_id={{ doctor[0] }}" class="btn btn-primary btn-sm">Book Appointment</a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function searchDoctors() {
+    const searchInput = document.getElementById('searchInput').value.toLowerCase();
+    const specializationFilter = document.getElementById('specializationFilter').value;
+    const doctorCards = document.querySelectorAll('.doctor-card');
+    
+    doctorCards.forEach(card => {
+        const doctorName = card.querySelector('.card-title').textContent.toLowerCase();
+        const specialization = card.getAttribute('data-specialization');
+        
+        const matchesSearch = doctorName.includes(searchInput) || specialization.toLowerCase().includes(searchInput);
+        const matchesFilter = !specializationFilter || specialization === specializationFilter;
+        
+        if (matchesSearch && matchesFilter) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+
+// Real-time search
+document.getElementById('searchInput').addEventListener('keyup', searchDoctors);
+document.getElementById('specializationFilter').addEventListener('change', searchDoctors);
+</script>
+{% endblock %}

@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}My Profile - HMS{% endblock %}
+{% block content %}
+<div class="row mt-4">
+    <div class="col-md-2">
+        <div class="sidebar">
+            <a href="{{ url_for('doctor_dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="{{ url_for('doctor_appointments') }}"><i class="fas fa-calendar-check"></i> My Appointments</a>
+            <a href="{{ url_for('doctor_patients') }}"><i class="fas fa-users"></i> My Patients</a>
+            <a href="{{ url_for('doctor_availability') }}"><i class="fas fa-clock"></i> Availability</a>
+            <a href="{{ url_for('doctor_profile') }}" class="active"><i class="fas fa-user"></i> Profile</a>
+        </div>
+    </div>
+    <div class="col-md-10">
+        <h2><i class="fas fa-user-md"></i> My Profile</h2>
+        
+        <div class="card mt-4">
+            <div class="card-header bg-primary text-white">
+                <h5><i class="fas fa-edit"></i> Update Profile Information</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Full Name:</label>
+                                <input type="text" class="form-control" id="name" name="name" value="{{ doctor[1] }}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="specialization" class="form-label">Specialization:</label>
+                                <select class="form-select" id="specialization" name="specialization" required>
+                                    <option value="Cardiology" {{ 'selected' if doctor[2] == 'Cardiology' }}>Cardiology</option>
+                                    <option value="Neurology" {{ 'selected' if doctor[2] == 'Neurology' }}>Neurology</option>
+                                    <option value="Orthopedics" {{ 'selected' if doctor[2] == 'Orthopedics' }}>Orthopedics</option>
+                                    <option value="Pediatrics" {{ 'selected' if doctor[2] == 'Pediatrics' }}>Pediatrics</option>
+                                    <option value="General Medicine" {{ 'selected' if doctor[2] == 'General Medicine' }}>General Medicine</option>
+                                    <option value="Dermatology" {{ 'selected' if doctor[2] == 'Dermatology' }}>Dermatology</option>
+                                    <option value="Gynecology" {{ 'selected' if doctor[2] == 'Gynecology' }}>Gynecology</option>
+                                    <option value="ENT" {{ 'selected' if doctor[2] == 'ENT' }}>ENT</option>
+                                    <option value="Psychiatry" {{ 'selected' if doctor[2] == 'Psychiatry' }}>Psychiatry</option>
+                                    <option value="Other" {{ 'selected' if doctor[2] not in ['Cardiology', 'Neurology', 'Orthopedics', 'Pediatrics', 'General Medicine', 'Dermatology', 'Gynecology', 'ENT', 'Psychiatry'] }}>Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email:</label>
+                                <input type="email" class="form-control" id="email" name="email" value="{{ doctor[3] }}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="contact" class="form-label">Contact Number:</label>
+                                <input type="tel" class="form-control" id="contact" name="contact" value="{{ doctor[5] }}" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="alert alert-info">
+                                <strong>Status:</strong> 
+                                <span class="badge bg-{{ 'success' if doctor[7] == 'Active' else 'danger' }}">
+                                    {{ doctor[7] }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="alert alert-info">
+                                <strong>Availability Status:</strong> 
+                                {% if doctor[6] == 'Available' %}
+                                    <span class="badge bg-success">Available</span>
+                                {% else %}
+                                    <span class="badge bg-warning">Custom Schedule Set</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Update Profile
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header bg-warning text-dark">
+                <h5><i class="fas fa-key"></i> Change Password</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('doctor_change_password') }}">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="current_password" class="form-label">Current Password:</label>
+                                <input type="password" class="form-control" id="current_password" name="current_password" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="new_password" class="form-label">New Password:</label>
+                                <input type="password" class="form-control" id="new_password" name="new_password" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="confirm_password" class="form-label">Confirm New Password:</label>
+                                <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-key"></i> Change Password
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Profile Statistics -->
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <div class="card text-center bg-primary text-white">
+                    <div class="card-body">
+                        <i class="fas fa-calendar-check fa-2x mb-2"></i>
+                        <h4>{{ total_appointments or 0 }}</h4>
+                        <p>Total Appointments</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center bg-success text-white">
+                    <div class="card-body">
+                        <i class="fas fa-users fa-2x mb-2"></i>
+                        <h4>{{ total_patients or 0 }}</h4>
+                        <p>Total Patients</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center bg-info text-white">
+                    <div class="card-body">
+                        <i class="fas fa-calendar-day fa-2x mb-2"></i>
+                        <h4>{{ completed_appointments or 0 }}</h4>
+                        <p>Completed Appointments</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

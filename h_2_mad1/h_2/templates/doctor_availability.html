@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Manage Availability - HMS{% endblock %}
+{% block content %}
+<div class="row mt-4">
+    <div class="col-md-2">
+        <div class="sidebar">
+            <a href="{{ url_for('doctor_dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="{{ url_for('doctor_appointments') }}"><i class="fas fa-calendar-check"></i> My Appointments</a>
+            <a href="{{ url_for('doctor_patients') }}"><i class="fas fa-users"></i> My Patients</a>
+            <a href="{{ url_for('doctor_availability') }}"><i class="fas fa-clock"></i> Availability</a>
+            <a href="#"><i class="fas fa-user"></i> Profile</a>
+        </div>
+    </div>
+    <div class="col-md-10">
+        <h2><i class="fas fa-clock"></i> Manage Weekly Availability</h2>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5>Set Your Available Hours</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        {% set days = [
+                            ('monday', 'Monday'),
+                            ('tuesday', 'Tuesday'), 
+                            ('wednesday', 'Wednesday'),
+                            ('thursday', 'Thursday'),
+                            ('friday', 'Friday'),
+                            ('saturday', 'Saturday'),
+                            ('sunday', 'Sunday')
+                        ] %}
+                        
+                        {% for day_key, day_name in days %}
+                        <div class="col-md-6 mb-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" 
+                                               id="{{ day_key }}_available" name="{{ day_key }}_available" 
+                                               onchange="toggleTimeInputs('{{ day_key }}')"
+                                               {{ 'checked' if availability.get(day_key, '') != 'unavailable' }}>
+                                        <label class="form-check-label" for="{{ day_key }}_available">
+                                            <strong>{{ day_name }}</strong>
+                                        </label>
+                                    </div>
+                                    
+                                    <div id="{{ day_key }}_times" style="{{ 'display:none' if availability.get(day_key, '') == 'unavailable' }}">
+                                        {% set time_range = availability.get(day_key, '09:00-17:00').split('-') %}
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <label class="form-label">Start Time:</label>
+                                                <select class="form-select" name="{{ day_key }}_start">
+                                                    {% for hour in range(6, 22) %}
+                                                        <option value="{{ '%02d:00'|format(hour) }}" 
+                                                                {{ 'selected' if time_range[0] == '%02d:00'|format(hour) }}>
+                                                            {{ '%02d:00'|format(hour) }}
+                                                        </option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label">End Time:</label>
+                                                <select class="form-select" name="{{ day_key }}_end">
+                                                    {% for hour in range(6, 22) %}
+                                                        <option value="{{ '%02d:00'|format(hour) }}" 
+                                                                {{ 'selected' if time_range|length > 1 and time_range[1] == '%02d:00'|format(hour) }}>
+                                                            {{ '%02d:00'|format(hour) }}
+                                                        </option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Update Availability</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5>Current Week Overview</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Day</th>
+                                <th>Status</th>
+                                <th>Hours</th>
+                                <th>Booked Appointments</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for day_key, day_name in days %}
+                            <tr>
+                                <td>{{ day_name }}</td>
+                                <td>
+                                    {% if availability.get(day_key, '') == 'unavailable' %}
+                                        <span class="badge bg-danger">Unavailable</span>
+                                    {% else %}
+                                        <span class="badge bg-success">Available</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if availability.get(day_key, '') != 'unavailable' %}
+                                        {{ availability.get(day_key, '09:00-17:00') }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">0</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleTimeInputs(day) {
+    const checkbox = document.getElementById(day + '_available');
+    const timeInputs = document.getElementById(day + '_times');
+    
+    if (checkbox.checked) {
+        timeInputs.style.display = 'block';
+    } else {
+        timeInputs.style.display = 'none';
+    }
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+    days.forEach(day => {
+        const checkbox = document.getElementById(day + '_available');
+        if (checkbox) {
+            toggleTimeInputs(day);
+        }
+    });
+});
+</script>
+{% endblock %}

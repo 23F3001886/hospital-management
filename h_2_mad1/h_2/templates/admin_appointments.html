@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Manage Appointments - HMS{% endblock %}
+{% block content %}
+<div class="row mt-4">
+    <div class="col-md-2">
+        <div class="sidebar">
+            <a href="{{ url_for('admin_dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="{{ url_for('admin_doctors') }}"><i class="fas fa-user-md"></i> Manage Doctors</a>
+            <a href="{{ url_for('admin_patients') }}"><i class="fas fa-users"></i> Manage Patients</a>
+            <a href="{{ url_for('admin_appointments') }}"><i class="fas fa-calendar-check"></i> Appointments</a>
+        </div>
+    </div>
+    <div class="col-md-10">
+        <h2><i class="fas fa-calendar-check"></i> All Appointments</h2>
+        
+        <div class="card mt-4">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Patient</th>
+                                <th>Doctor</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appointment in appointments %}
+                            <tr>
+                                <td>{{ appointment[0] }}</td>
+                                <td>{{ appointment[1] }}</td>
+                                <td>{{ appointment[2] }}</td>
+                                <td>{{ appointment[3] }}</td>
+                                <td>{{ appointment[4] }}</td>
+                                <td>
+                                    <span class="badge bg-primary">{{ appointment[5] }}</span>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-info">View</button>
+                                    <button class="btn btn-sm btn-danger">Cancel</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

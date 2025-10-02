@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard - HMS{% endblock %}
+{% block content %}
+<div class="row mt-4">
+    <div class="col-md-2">
+        <div class="sidebar">
+            <a href="{{ url_for('doctor_dashboard') }}" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="{{ url_for('doctor_appointments') }}"><i class="fas fa-calendar-check"></i> My Appointments</a>
+            <a href="{{ url_for('doctor_patients') }}"><i class="fas fa-users"></i> My Patients</a>
+            <a href="{{ url_for('doctor_availability') }}"><i class="fas fa-clock"></i> Availability</a>
+            <a href="{{ url_for('doctor_profile') }}"><i class="fas fa-user"></i> Profile</a>
+        </div>
+    </div>
+    <div class="col-md-10">
+        <h2><i class="fas fa-user-md"></i> Welcome, {{ doctor.name }}</h2>
+        <div class="row mt-4">
+            <div class="col-md-3">
+                <div class="card dashboard-card text-center bg-primary text-white">
+                    <div class="card-body">
+                        <i class="fas fa-calendar-day fa-3x mb-3"></i>
+                        <h3>{{ stats.today_appointments }}</h3>
+                        <p>Today's Appointments</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card dashboard-card text-center bg-success text-white">
+                    <div class="card-body">
+                        <i class="fas fa-calendar-check fa-3x mb-3"></i>
+                        <h3>{{ stats.total_appointments }}</h3>
+                        <p>Total Appointments</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card dashboard-card text-center bg-info text-white">
+                    <div class="card-body">
+                        <i class="fas fa-users fa-3x mb-3"></i>
+                        <h3>{{ stats.total_patients }}</h3>
+                        <p>Total Patients</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card dashboard-card text-center bg-warning text-white">
+                    <div class="card-body">
+                        <i class="fas fa-clock fa-3x mb-3"></i>
+                        <h3><i class="fas fa-cog"></i></h3>
+                        <p>Manage Availability</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Today's Appointments</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if today_appointments %}
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Patient</th>
+                                            <th>Time</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for appointment in today_appointments %}
+                                        <tr>
+                                            <td>{{ appointment[1] }}</td>
+                                            <td>{{ appointment[4] }}</td>
+                                            <td><span class="badge bg-primary">{{ appointment[5] }}</span></td>
+                                            <td>
+                                                <a href="{{ url_for('doctor_appointment_detail', appointment_id=appointment[0]) }}" class="btn btn-sm btn-info">View</a>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No appointments for today</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <a href="{{ url_for('doctor_appointments') }}" class="btn btn-primary mb-2 w-100">View All Appointments</a>
+                        <a href="{{ url_for('doctor_patients') }}" class="btn btn-info mb-2 w-100">My Patients</a>
+                        <a href="{{ url_for('doctor_availability') }}" class="btn btn-warning mb-2 w-100">Set Availability</a>
+                        <a href="{{ url_for('doctor_profile') }}" class="btn btn-success w-100">Update Profile</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

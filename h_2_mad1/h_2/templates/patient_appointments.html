@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}My Appointments - HMS{% endblock %}
+{% block content %}
+<div class="row mt-4">
+    <div class="col-md-2">
+        <div class="sidebar">
+            <a href="{{ url_for('patient_dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="{{ url_for('book_appointment') }}"><i class="fas fa-plus"></i> Book Appointment</a>
+            <a href="{{ url_for('patient_appointments') }}"><i class="fas fa-calendar-check"></i> My Appointments</a>
+            <a href="{{ url_for('patient_doctors') }}"><i class="fas fa-user-md"></i> Find Doctors</a>
+            <a href="{{ url_for('patient_profile') }}"><i class="fas fa-user"></i> Profile</a>
+        </div>
+    </div>
+    <div class="col-md-10">
+        <h2><i class="fas fa-calendar-check"></i> My Appointments</h2>
+        
+        <div class="card mt-4">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Doctor</th>
+                                <th>Specialization</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appointment in appointments %}
+                            <tr>
+                                <td>{{ appointment[1] }}</td>
+                                <td>{{ appointment[5] }}</td>
+                                <td>{{ appointment[2] }}</td>
+                                <td>{{ appointment[3] }}</td>
+                                <td>
+                                    {% if appointment[4] == 'Scheduled' %}
+                                        <span class="badge bg-primary">{{ appointment[4] }}</span>
+                                    {% elif appointment[4] == 'Completed' %}
+                                        <span class="badge bg-success">{{ appointment[4] }}</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">{{ appointment[4] }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('patient_appointment_detail', appointment_id=appointment[0]) }}" class="btn btn-sm btn-info">View Details</a>
+                                    {% if appointment[4] == 'Scheduled' %}
+                                        <a href="{{ url_for('cancel_appointment', appointment_id=appointment[0]) }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to cancel this appointment?')">Cancel</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

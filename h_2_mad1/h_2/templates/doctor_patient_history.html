@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Patient History - HMS{% endblock %}
+{% block content %}
+<div class="row mt-4">
+    <div class="col-md-2">
+        <div class="sidebar">
+            <a href="{{ url_for('doctor_dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="{{ url_for('doctor_appointments') }}"><i class="fas fa-calendar-check"></i> My Appointments</a>
+            <a href="{{ url_for('doctor_patients') }}" class="active"><i class="fas fa-users"></i> My Patients</a>
+            <a href="{{ url_for('doctor_availability') }}"><i class="fas fa-clock"></i> Availability</a>
+            <a href="#"><i class="fas fa-user"></i> Profile</a>
+        </div>
+    </div>
+    <div class="col-md-10">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-user-injured"></i> Patient History</h2>
+            <a href="{{ url_for('doctor_patients') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Patients
+            </a>
+        </div>
+        
+        <!-- Patient Information -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5><i class="fas fa-user"></i> Patient Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <td><strong>Name:</strong></td>
+                                        <td>{{ patient[1] }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Email:</strong></td>
+                                        <td>{{ patient[2] }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Contact:</strong></td>
+                                        <td>{{ patient[4] }}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <td><strong>Age:</strong></td>
+                                        <td>{{ patient[5] }} years</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Gender:</strong></td>
+                                        <td>{{ patient[6] }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Status:</strong></td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if patient[8] == 'Active' else 'danger' }}">
+                                                {{ patient[8] }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                        {% if patient[7] %}
+                        <div class="row">
+                            <div class="col-md-12">
+                                <strong>Address:</strong> {{ patient[7] }}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Appointment History -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5><i class="fas fa-history"></i> Appointment History with You</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if appointments_history %}
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Time</th>
+                                        <th>Status</th>
+                                        <th>Diagnosis</th>
+                                        <th>Prescription</th>
+                                        <th>Treatment Date</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for appointment in appointments_history %}
+                                    <tr>
+                                        <td>{{ appointment[1] }}</td>
+                                        <td>{{ appointment[2] }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if appointment[3] == 'Completed' else 'primary' }}">
+                                                {{ appointment[3] }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if appointment[4] %}
+                                                {{ appointment[4][:50] + '...' if appointment[4]|length > 50 else appointment[4] }}
+                                            {% else %}
+                                                <span class="text-muted">No diagnosis</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if appointment[5] %}
+                                                {{ appointment[5][:30] + '...' if appointment[5]|length > 30 else appointment[5] }}
+                                            {% else %}
+                                                <span class="text-muted">No prescription</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if appointment[7] %}
+                                                {{ appointment[7] }}
+                                            {% else %}
+                                                <span class="text-muted">Not treated</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="{{ url_for('doctor_appointment_detail', appointment_id=appointment[0]) }}" 
+                                               class="btn btn-sm btn-info">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-calendar-times fa-3x mb-3"></i>
+                            <h5>No appointment history</h5>
+                            <p>This patient has no appointments with you yet.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
